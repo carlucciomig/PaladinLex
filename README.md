@@ -11,7 +11,7 @@ Paladin Lex è un'applicazione web che utilizza agenti AI specializzati per anal
 ```
 paladin-lex/
 ├── backend/          # FastAPI + Agenti AI (Python)
-│   ├── agents/       # Agente Documentale + Agente Avvocato
+│   ├── agents/       # Agente Documentale + Protection Agent
 │   ├── routers/      # API endpoints
 │   └── utils/        # File processing, OCR helpers
 └── frontend/         # React + Vite + Tailwind
@@ -25,7 +25,7 @@ paladin-lex/
 | Agente | Ruolo |
 |--------|-------|
 | 🔍 **Documentale** | OCR + estrazione dati + ricerca normativa |
-| ⚖️ **Avvocato** | Analisi giurisprudenziale + redazione lettera |
+| 🛡️ **Protection Agent** | Analisi giurisprudenziale + redazione documento di difesa |
 
 ---
 
@@ -109,7 +109,7 @@ docker-compose up --build
 
 ## ⚠️ Disclaimer Legale
 
-Paladin Lex produce analisi informativa basata su AI. **Il contenuto non costituisce consulenza legale professionale** ai sensi della L. 247/2012. Ogni documento prodotto deve essere validato da un avvocato iscritto all'Albo prima dell'invio. Paladin Lex non si assume responsabilità per l'utilizzo dei testi generati.
+Paladin Lex produce analisi informativa basata su AI. **Il contenuto non costituisce consulenza legale professionale** ai sensi della L. 247/2012. Ogni documento prodotto deve essere validato da un Protection Agent iscritto all'Albo prima dell'invio. Paladin Lex non si assume responsabilità per l'utilizzo dei testi generati.
 
 ---
 
