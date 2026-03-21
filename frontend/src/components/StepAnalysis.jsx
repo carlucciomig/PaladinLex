@@ -2,8 +2,8 @@ import { Cpu, BookOpen, UserCheck } from 'lucide-react'
 
 const AGENTS = [
   { id: 'documentale', Icon: Cpu,       label: 'Documentale' },
-  { id: 'avvocato',    Icon: BookOpen,   label: 'Ricerca' },
-  { id: 'avvocato',    Icon: UserCheck,  label: 'Avvocato' },
+  { id: 'avvocato',    Icon: BookOpen,   label: 'Ricerca'  },
+  { id: 'avvocato',    Icon: UserCheck,  label: 'Protection Agent' },
 ]
 
 export default function StepAnalysis({ agente, messaggio, progresso }) {
@@ -13,10 +13,10 @@ export default function StepAnalysis({ agente, messaggio, progresso }) {
       {/* Agenti */}
       <div className="flex items-center space-x-5">
         {AGENTS.map(({ id, Icon, label }, i) => {
-          const isActive = agente === id || (agente === 'avvocato' && i >= 1)
+          const isActive = agente === id || ((agente === 'avvocato' || agente === 'protection') && i >= 1)
           const isCurrent =
             (agente === 'documentale' && i === 0) ||
-            (agente === 'avvocato' && i >= 1)
+            ((agente === 'avvocato' || agente === 'protection') && i >= 1)
           return (
             <div key={i} className="flex flex-col items-center space-y-2">
               <div className={`p-4 rounded-full border-2 transition-all duration-500
@@ -51,7 +51,7 @@ export default function StepAnalysis({ agente, messaggio, progresso }) {
           {messaggio}
         </p>
         <p className="text-[9px] text-slate-400 font-bold uppercase tracking-widest italic">
-          Intelligence Legale Multi-Agente
+          Sistema Multi-Agente Paladin Lex
         </p>
       </div>
 

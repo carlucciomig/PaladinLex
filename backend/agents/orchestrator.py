@@ -50,7 +50,7 @@ async def esegui_analisi_completa(
     # ─── FASE 1: Agente Documentale ───────────────────────────────────────────
     yield sse_event("agent_start", {
         "agent": "documentale",
-        "message": "Agente Documentale: scansione e analisi del documento...",
+        "message": "Paladin: scansione e analisi del documento...",
         "progress": 5
     })
     
@@ -65,7 +65,7 @@ async def esegui_analisi_completa(
     try:
         dati_documento = await analizza_documento(client, files, note_utente)
     except Exception as e:
-        logger.error(f"[{session_id}] Errore Agente Documentale: {e}")
+        logger.error(f"[{session_id}] Errore analisi documento: {e}")
         yield sse_event("error", {
             "message": f"Errore nell'analisi del documento: {str(e)}",
             "code": "DOCUMENTALE_ERROR"
@@ -89,34 +89,34 @@ async def esegui_analisi_completa(
     
     await asyncio.sleep(0.1)
     
-    # ─── FASE 2: Agente Avvocato ──────────────────────────────────────────────
+    # ─── FASE 2: Protection Agent ───────────────────────────────────────────────
     yield sse_event("agent_start", {
-        "agent": "avvocato",
-        "message": "Agente Ricerca: verifica giurisprudenziale e normativa applicabile...",
+        "agent": "protection",
+        "message": "Protection Agent: analisi normativa e giurisprudenziale...",
         "progress": 55
     })
     
     await asyncio.sleep(0.1)
     
     yield sse_event("agent_progress", {
-        "agent": "avvocato",
-        "message": "Agente Avvocato: formulazione tattica difensiva e redazione lettera...",
+        "agent": "protection",
+        "message": "Protection Agent: redazione strategia di difesa...",
         "progress": 75
     })
     
     try:
-        risultato_avvocato = await analizza_e_redigi(client, dati_documento, note_utente)
+        risultato_protection = await analizza_e_redigi(client, dati_documento, note_utente)
     except Exception as e:
-        logger.error(f"[{session_id}] Errore Agente Avvocato: {e}")
+        logger.error(f"[{session_id}] Errore Protection Agent: {e}")
         yield sse_event("error", {
-            "message": f"Errore nella formulazione della risposta legale: {str(e)}",
-            "code": "AVVOCATO_ERROR"
+            "message": f"Errore nella elaborazione della risposta: {str(e)}",
+            "code": "PROTECTION_ERROR"
         })
         return
     
     yield sse_event("agent_progress", {
-        "agent": "avvocato",
-        "message": "Redazione atto protocollato completata...",
+        "agent": "protection",
+        "message": "Protection Agent: documento di difesa pronto...",
         "progress": 92
     })
     
@@ -141,14 +141,14 @@ async def esegui_analisi_completa(
             "confidence_score": dati_documento.get("confidence_score", 0),
             "note_ocr": dati_documento.get("note_ocr"),
         },
-        # Analisi legale (Agente Avvocato)
-        "classificazione": risultato_avvocato.get("classificazione_caso", {}),
-        "analisi_normativa": risultato_avvocato.get("analisi_normativa", {}),
-        "vizi_rilevati": risultato_avvocato.get("vizi_rilevati", []),
-        "strategia": risultato_avvocato.get("strategia_difensiva", {}),
-        "lettera": risultato_avvocato.get("lettera_risposta", {}),
-        "procedura": risultato_avvocato.get("procedura_consigliata", []),
-        "disclaimer": risultato_avvocato.get("disclaimer", ""),
+        # Analisi — Protection Agent
+        "classificazione": risultato_protection.get("classificazione_caso", {}),
+        "analisi_normativa": risultato_protection.get("analisi_normativa", {}),
+        "vizi_rilevati": risultato_protection.get("vizi_rilevati", []),
+        "strategia": risultato_protection.get("strategia_difensiva", {}),
+        "lettera": risultato_protection.get("lettera_risposta", {}),
+        "procedura": risultato_protection.get("procedura_consigliata", []),
+        "disclaimer": risultato_protection.get("disclaimer", ""),
     }
     
     yield sse_event("complete", {

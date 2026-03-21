@@ -7,8 +7,13 @@ export default defineConfig({
     port: 5173,
     proxy: {
       '/api': {
-        target: process.env.VITE_API_BASE_URL || 'http://localhost:8000',
+        target: 'http://127.0.0.1:8002',
         changeOrigin: true,
+        secure: false,
+        // Critico per SSE: disabilita buffering
+        headers: {
+          'Cache-Control': 'no-cache',
+        },
       },
     },
   },

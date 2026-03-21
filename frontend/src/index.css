@@ -68,3 +68,24 @@
   background: rgba(0,206,201,0.08);
   box-shadow: 0 0 24px rgba(0,206,201,0.35);
 }
+
+/* ── Responsive improvements ── */
+@media (min-width: 640px) {
+  .text-responsive-xs { font-size: 0.75rem; }
+  .text-responsive-sm { font-size: 0.875rem; }
+}
+
+/* Better touch targets on mobile */
+button, label[for], input[type="checkbox"] {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+/* Smooth scrolling everywhere */
+* { scroll-behavior: smooth; }
+
+/* Better text rendering on all screens */
+p, span, h1, h2, h3, h4 {
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}

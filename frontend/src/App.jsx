@@ -18,17 +18,17 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 font-sans">
-      <div className="max-w-md mx-auto min-h-screen bg-white shadow-2xl flex flex-col relative">
+      <div className="max-w-lg sm:max-w-xl md:max-w-2xl mx-auto min-h-screen bg-white shadow-2xl flex flex-col relative">
 
         {/* ── HEADER ── */}
-        <header className="shrink-0 pt-7 pb-4 px-6 flex flex-col items-center
+        <header className="shrink-0 pt-6 sm:pt-8 pb-4 sm:pb-5 px-4 sm:px-8 flex flex-col items-center
           border-b border-slate-100 bg-white z-20">
-          <PaladinLogo className="w-12 h-12 mb-1" />
-          <h1 className="text-2xl font-black text-black uppercase tracking-tighter leading-none text-center">
+          <PaladinLogo className="w-12 h-12 sm:w-16 sm:h-16 mb-1 sm:mb-2" />
+          <h1 className="text-2xl sm:text-3xl font-black text-black uppercase tracking-tighter leading-none text-center">
             PALADIN <span className="text-[#00CEC9]">LEX</span>
           </h1>
           <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest mt-1.5 text-center leading-tight">
-            Consulenza Legale AI — Difesa Attiva del Cittadino
+            Difesa Attiva del Cittadino — Sistema AI Informativo
           </p>
           {/* Beta badge */}
           <span className="mt-2 text-[8px] font-black bg-[#00CEC9]/10 text-[#00CEC9]
@@ -38,7 +38,7 @@ export default function App() {
         </header>
 
         {/* ── MAIN CONTENT ── */}
-        <main className="flex-1 overflow-y-auto px-5 pb-28 scrollbar-none">
+        <main className="flex-1 overflow-y-auto px-4 sm:px-8 pb-28 scrollbar-none">
           {stato === 'idle'     && <StepWelcome  onStart={avviaAnalisi} />}
           {stato === 'loading'  && <StepAnalysis agente={agente} messaggio={messaggioAgente} progresso={progresso} />}
           {stato === 'complete' && <StepDossier  dossier={dossier} onReset={reset} onFeedback={inviaFeedback} />}
@@ -46,7 +46,7 @@ export default function App() {
         </main>
 
         {/* ── BOTTOM NAV ── */}
-        <nav className="shrink-0 h-20 bg-white border-t border-slate-50
+        <nav className="shrink-0 h-20 sm:h-24 bg-white border-t border-slate-50
           flex items-center justify-around px-8 z-30 shadow-[0_-4px_20px_rgba(0,0,0,0.04)]">
           {[
             { id: 'scudo',   Icon: Shield, label: 'Scudo',   onClick: () => stato !== 'idle' && reset() },

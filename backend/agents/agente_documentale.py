@@ -1,7 +1,7 @@
 """
 PALADIN LEX — Agente Documentale
 Analizza i documenti caricati, estrae dati strutturati tramite Claude Vision,
-e prepara un brief completo per l'Agente Avvocato.
+e prepara un brief completo per il Protection Agent.
 """
 import base64
 import json
@@ -19,7 +19,7 @@ Il tuo compito è:
 2. Estrarre TUTTI i dati strutturati presenti
 3. Classificare la natura dell'atto
 4. Identificare le norme citate nel documento
-5. Preparare un brief strutturato per l'Agente Avvocato
+5. Preparare un brief strutturato per il Protection Agent
 
 DEVI rispondere ESCLUSIVAMENTE con un JSON valido, senza markdown, senza testo aggiuntivo.
 
@@ -62,7 +62,7 @@ async def analizza_documento(
         note_utente: Note aggiuntive inserite dall'utente
     
     Returns:
-        dict con i dati estratti e il brief per l'Agente Avvocato
+        dict con i dati estratti e il brief per il Protection Agent
     """
     logger.info(f"Agente Documentale: analisi di {len(files)} file")
     
@@ -107,8 +107,8 @@ async def analizza_documento(
     
     try:
         response = await client.messages.create(
-            model="claude-opus-4-5",
-            max_tokens=2000,
+            model="claude-haiku-4-5-20251001",
+            max_tokens=1500,
             system=SYSTEM_PROMPT,
             messages=[{"role": "user", "content": content}],
         )

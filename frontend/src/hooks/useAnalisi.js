@@ -1,12 +1,14 @@
 /**
- * useAnalisi — Hook per la pipeline multi-agente via SSE streaming
+ * useAnalisi — Hook per la pipeline multi-agente
+ * Usa il backend diretto su porta 8002 per le SSE (evita buffering proxy Vite)
  */
 import { useState, useCallback, useRef } from 'react'
 
-const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000'
+// URL diretto al backend - bypassa il proxy Vite per SSE
+const BACKEND = 'http://127.0.0.1:8002'
 
 export function useAnalisi() {
-  const [stato, setStato] = useState('idle') // idle | loading | complete | error
+  const [stato, setStato] = useState('idle')
   const [agente, setAgente] = useState(null)
   const [messaggioAgente, setMessaggioAgente] = useState('')
   const [progresso, setProgresso] = useState(0)
@@ -28,7 +30,7 @@ export function useAnalisi() {
     files.forEach(f => formData.append('files', f.raw, f.name))
 
     try {
-      const response = await fetch(`${API_BASE}/api/v1/analisi`, {
+      const response = await fetch(`${BACKEND}/api/v1/analisi`, {
         method: 'POST',
         body: formData,
       })
@@ -49,7 +51,7 @@ export function useAnalisi() {
 
         buffer += decoder.decode(value, { stream: true })
         const lines = buffer.split('\n\n')
-        buffer = lines.pop() // mantieni l'incompleto
+        buffer = lines.pop()
 
         for (const line of lines) {
           if (!line.startsWith('data: ')) continue
@@ -76,19 +78,16 @@ export function useAnalisi() {
         setMessaggioAgente(data.message)
         setProgresso(data.progress)
         break
-
       case 'agent_complete':
         setProgresso(data.progress)
         setMessaggioAgente(data.message)
         break
-
       case 'complete':
         setProgresso(100)
         setDossier(data.dossier)
         setSessionId(data.session_id)
         setStato('complete')
         break
-
       case 'error':
         setErrore(data.message)
         setStato('error')
@@ -113,7 +112,7 @@ export function useAnalisi() {
   const inviaFeedback = useCallback(async (rating, testo) => {
     if (!sessionId) return
     try {
-      await fetch(`${API_BASE}/api/v1/feedback`, {
+      await fetch(`${BACKEND}/api/v1/feedback`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ rating, testo, session_id: sessionId }),

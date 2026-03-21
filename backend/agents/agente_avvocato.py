@@ -1,160 +1,87 @@
-"""
-PALADIN LEX — Agente Avvocato
-Riceve il brief dell'Agente Documentale, amplia la ricerca giurisprudenziale
-e formula una strategia di difesa con lettera di risposta formale.
-"""
-import json
-import logging
+import json, logging
 from datetime import datetime
-
 import anthropic
 
 logger = logging.getLogger(__name__)
 
-SYSTEM_PROMPT = """Sei l'Agente Avvocato di Paladin Lex, un sistema AI di supporto informativo legale italiano.
+S1 = """Sei il Protection Agent di Paladin Lex. Analizza il caso italiano.
+Rispondi SOLO con JSON compatto, valori brevi (max 10 parole), senza markdown:
+{"classificazione_caso":{"tipo":"","gravita":"","urgenza":"","indice_solidita_difesa":7},"norme_chiave":[""],"giurisprudenza":[{"rif":"","principio":""}],"vizi":[{"tipo":"","desc":"","norma":"","solidita":"alta"}],"strategia":"","procedura":[""],"oggetto":"","note_invio":""}"""
 
-Il tuo ruolo è fornire INFORMAZIONE GIURIDICA (non consulenza legale professionale) basata su:
-- Diritto italiano vigente
-- Giurisprudenza della Corte di Cassazione e Corti di Appello
-- Normativa UE applicabile
-- Prassi amministrativa consolidata
+S2 = """Sei un esperto di diritto italiano. Redigi lettera formale COMPLETA di contestazione.
+Struttura: intestazione mittente, data, destinatario, OGGETTO, premessa in fatto numerata, eccezioni di diritto numerate con norme e sentenze, richieste formali, avvertimento art 96 cpc, Distinti saluti, firma.
+Usa dati reali. Solo testo puro. Zero JSON. Zero markdown."""
 
-IMPORTANTE: Sei un sistema AI informativo. Ogni output deve includere il disclaimer che il testo
-è prodotto da AI e deve essere validato da un avvocato prima dell'uso.
+async def analizza_e_redigi(client, dati, note=""):
+    logger.info(f"Protection Agent: {dati.get('natura_atto','N/A')}")
+    oggi = datetime.now().strftime("%d/%m/%Y")
+    ctx = (
+        f"Natura:{dati.get('natura_atto')} | Ente:{dati.get('ente_mittente')} | "
+        f"PEC:{dati.get('pec_mittente')} | Destinatario:{dati.get('destinatario')} | "
+        f"Protocollo:{dati.get('numero_protocollo')} | Data:{dati.get('data_atto')} | "
+        f"Importo:{dati.get('importo')} | Violazione:{dati.get('descrizione_violazione')} | "
+        f"Norme:{','.join(dati.get('norme_citate',[]))} | "
+        f"Anomalie:{' | '.join(dati.get('elementi_critici',[]))} | "
+        f"Note:{note} | Oggi:{oggi}"
+    )
 
-Riceverai un JSON con i dati estratti dall'Agente Documentale e devi produrre un JSON con:
-1. Analisi del caso
-2. Vizi di legittimità rilevati
-3. Strategia difensiva consigliata
-4. Lettera di risposta formale
+    # PASSO 1: JSON analisi con Haiku (veloce)
+    logger.info("Passo 1: analisi JSON")
+    r1 = await client.messages.create(
+        model="claude-haiku-4-5-20251001",
+        max_tokens=1500,
+        system=S1,
+        messages=[{"role":"user","content":f"Analizza (rispondi SOLO JSON compatto):\n{ctx}"}]
+    )
+    raw = r1.content[0].text.strip()
+    if "```" in raw:
+        for p in raw.split("```"):
+            p = p.strip().lstrip("json").strip()
+            if p.startswith("{"):
+                raw = p
+                break
+    a = json.loads(raw.strip())
+    logger.info(f"Passo 1 OK solidita:{a.get('classificazione_caso',{}).get('indice_solidita_difesa','?')}/10")
 
-DEVI rispondere ESCLUSIVAMENTE con un JSON valido, senza markdown, senza testo aggiuntivo.
+    # PASSO 2: Lettera con STREAMING (evita timeout su connessioni lunghe)
+    logger.info("Passo 2: lettera con streaming")
+    vizi = "\n".join(f"- {v.get('tipo')}: {v.get('desc')} [{v.get('norma')}]" for v in a.get("vizi",[]))
+    giuri = "\n".join(f"- {g.get('rif')}: {g.get('principio')}" for g in a.get("giurisprudenza",[]))
 
-Schema JSON richiesto:
-{
-  "classificazione_caso": {
-    "tipo": "classificazione precisa dell'atto",
-    "gravita": "bassa|media|alta|critica",
-    "urgenza": "descrizione dell'urgenza temporale",
-    "indice_solidita_difesa": 7
-  },
-  "analisi_normativa": {
-    "quadro_applicabile": "descrizione del quadro normativo applicabile",
-    "norme_chiave": [
-      {"norma": "es: Art. 2948 c.c.", "descrizione": "Prescrizione quinquennale"}
-    ],
-    "giurisprudenza": [
-      {"riferimento": "es: Cass. Civ. Sez. II, n. 12345/2023", "principio": "principio di diritto applicabile"}
-    ]
-  },
-  "vizi_rilevati": [
-    {
-      "tipo": "nome del vizio",
-      "descrizione": "descrizione dettagliata",
-      "norma_violata": "norma di riferimento",
-      "solidita": "alta|media|bassa"
+    lettera_chunks = []
+    async with client.messages.stream(
+        model="claude-sonnet-4-6",
+        max_tokens=8096,
+        system=S2,
+        messages=[{"role":"user","content":(
+            f"DATI:\n{ctx}\n\n"
+            f"VIZI:\n{vizi}\n\n"
+            f"GIURISPRUDENZA:\n{giuri}\n\n"
+            f"STRATEGIA:{a.get('strategia','')}\n"
+            f"OGGETTO:{a.get('oggetto','Contestazione')}\n\n"
+            "Redigi la lettera COMPLETA fino alla firma."
+        )}]
+    ) as stream:
+        async for text in stream.text_stream:
+            lettera_chunks.append(text)
+
+    lettera = "".join(lettera_chunks).strip()
+    logger.info(f"Passo 2 OK streaming completato {len(lettera)} caratteri")
+
+    return {
+        "classificazione_caso": a.get("classificazione_caso", {}),
+        "analisi_normativa": {
+            "quadro_applicabile": a.get("strategia",""),
+            "norme_chiave": [{"norma": n, "descrizione": ""} for n in a.get("norme_chiave",[])],
+            "giurisprudenza": [{"riferimento": g.get("rif",""), "principio": g.get("principio","")} for g in a.get("giurisprudenza",[])],
+        },
+        "vizi_rilevati": [{"tipo": v.get("tipo",""), "descrizione": v.get("desc",""), "norma_violata": v.get("norma",""), "solidita": v.get("solidita","media")} for v in a.get("vizi",[])],
+        "strategia_difensiva": {"azione_primaria": a.get("strategia",""), "azioni_secondarie": [], "timeline": "", "rischi": ""},
+        "procedura_consigliata": a.get("procedura", []),
+        "lettera_risposta": {
+            "oggetto": a.get("oggetto","Contestazione formale"),
+            "corpo": lettera,
+            "note_invio": a.get("note_invio","PEC e raccomandata AR con ricevuta"),
+        },
+        "disclaimer": "Documento AI informativo. Non sostituisce parere professionista abilitato.",
     }
-  ],
-  "strategia_difensiva": {
-    "azione_primaria": "azione principale consigliata",
-    "azioni_secondarie": ["azione alternativa 1", "azione alternativa 2"],
-    "timeline": "tempistiche consigliate",
-    "rischi": "rischi della strategia"
-  },
-  "lettera_risposta": {
-    "oggetto": "oggetto della lettera",
-    "corpo": "testo completo della lettera formale pronto per copia-incolla",
-    "note_invio": "istruzioni per l'invio (PEC, raccomandata, ecc.)"
-  },
-  "procedura_consigliata": [
-    "step 1",
-    "step 2",
-    "step 3"
-  ],
-  "disclaimer": "Testo del disclaimer legale da mostrare all'utente"
-}
-
-Per la lettera, usa questa struttura formale:
-- Intestazione con dati mittente (placeholder [NOME COGNOME], [INDIRIZZO], [CF/PIVA])
-- Data e luogo
-- Destinatario completo
-- Oggetto preciso
-- Corpo strutturato con premesse in fatto e eccezioni di diritto numerate
-- Citazioni giurisprudenziali con estremi completi e verificabili
-- Richieste precise con termini
-- Formula di riserva
-- Spazio firma
-
-indice_solidita_difesa è un numero da 1 a 10.
-La lettera deve essere professionale, in italiano formale, con riferimenti normativi precisi.
-"""
-
-
-async def analizza_e_redigi(
-    client: anthropic.AsyncAnthropic,
-    dati_documento: dict,
-    note_utente: str = "",
-) -> dict:
-    """
-    Fase 2: L'Agente Avvocato elabora il brief e produce la strategia difensiva.
-    
-    Args:
-        client: Client Anthropic
-        dati_documento: JSON prodotto dall'Agente Documentale
-        note_utente: Note aggiuntive dell'utente
-    
-    Returns:
-        dict con analisi legale completa e lettera bozza
-    """
-    logger.info(f"Agente Avvocato: analisi caso '{dati_documento.get('natura_atto', 'N/A')}'")
-    
-    data_oggi = datetime.now().strftime("%d/%m/%Y")
-    
-    prompt = f"""Analizza il seguente caso ricevuto dall'Agente Documentale e produci la risposta legale completa.
-
-DATI ESTRATTI DAL DOCUMENTO:
-{json.dumps(dati_documento, ensure_ascii=False, indent=2)}
-
-NOTE AGGIUNTIVE DELL'UTENTE:
-{note_utente if note_utente else "Nessuna nota aggiuntiva"}
-
-DATA ODIERNA: {data_oggi}
-
-Produci il JSON completo con analisi, vizi rilevati, strategia e lettera di risposta formale.
-
-Per la lettera:
-- Usa placeholder chiari per i dati personali: [NOME COGNOME], [VIA INDIRIZZO], [CITTÀ CAP], [CODICE FISCALE], [EMAIL], [TELEFONO]
-- Cita le norme con precisione (articolo, comma, legge, anno)
-- Includi la giurisprudenza più pertinente e recente
-- Mantieni un tono formale ma assertivo
-- La lettera deve essere immediatamente utilizzabile dopo aver sostituito i placeholder
-"""
-    
-    try:
-        response = await client.messages.create(
-            model="claude-opus-4-5",
-            max_tokens=4000,
-            system=SYSTEM_PROMPT,
-            messages=[{"role": "user", "content": prompt}],
-        )
-        
-        raw_text = response.content[0].text.strip()
-        
-        # Pulisci markdown
-        if raw_text.startswith("```"):
-            raw_text = raw_text.split("```")[1]
-            if raw_text.startswith("json"):
-                raw_text = raw_text[4:]
-        raw_text = raw_text.strip()
-        
-        risultato = json.loads(raw_text)
-        solidita = risultato.get("classificazione_caso", {}).get("indice_solidita_difesa", "N/A")
-        logger.info(f"Agente Avvocato: analisi completata (solidità difesa: {solidita}/10)")
-        return risultato
-        
-    except json.JSONDecodeError as e:
-        logger.error(f"Agente Avvocato: errore parsing JSON: {e}")
-        raise
-    except Exception as e:
-        logger.error(f"Agente Avvocato: errore API: {e}")
-        raise

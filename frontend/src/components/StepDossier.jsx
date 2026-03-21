@@ -58,10 +58,10 @@ export default function StepDossier({ dossier, onReset, onFeedback }) {
 
       {/* ── Agente Documentale: dati estratti ── */}
       <section className="space-y-3">
-        <h4 className="text-[10px] font-black uppercase tracking-widest text-[#00CEC9] flex items-center">
+        <h4 className="text-[10px] sm:text-xs font-black uppercase tracking-widest text-[#00CEC9] flex items-center">
           <ClipboardCheck className="mr-2" size={16} /> Risultato Agente Documentale
         </h4>
-        <div className="bg-slate-50 p-5 rounded-[2rem] border border-slate-100 grid grid-cols-1 gap-3 shadow-sm">
+        <div className="bg-slate-50 p-5 sm:p-6 rounded-[2rem] border border-slate-100 grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 shadow-sm">
           {[
             ['Natura Atto',    dati_documento?.natura_atto],
             ['Ente Mittente',  dati_documento?.ente_mittente],
@@ -115,14 +115,14 @@ export default function StepDossier({ dossier, onReset, onFeedback }) {
       {/* ── Vizi di Legittimità ── */}
       {vizi_rilevati?.length > 0 && (
         <section className="space-y-3">
-          <h4 className="text-[10px] font-black uppercase tracking-widest text-[#00CEC9] flex items-center">
+          <h4 className="text-[10px] sm:text-xs font-black uppercase tracking-widest text-[#00CEC9] flex items-center">
             <History className="mr-2" size={16} /> Vizi di Legittimità Rilevati
           </h4>
           <div className="space-y-2">
             {vizi_rilevati.map((vizio, i) => (
               <div key={i} className="bg-slate-50 p-4 rounded-[1.5rem] border border-slate-100 space-y-1">
                 <div className="flex items-center justify-between">
-                  <p className="text-[10px] font-black text-black">{vizio.tipo}</p>
+                  <p className="text-[10px] sm:text-xs font-black text-black">{vizio.tipo}</p>
                   <span className={`text-[8px] font-black uppercase px-2 py-0.5 rounded-full
                     ${vizio.solidita === 'alta' ? 'bg-emerald-100 text-emerald-700'
                       : vizio.solidita === 'media' ? 'bg-amber-100 text-amber-700'
@@ -130,7 +130,7 @@ export default function StepDossier({ dossier, onReset, onFeedback }) {
                     {vizio.solidita}
                   </span>
                 </div>
-                <p className="text-[9px] text-slate-600 leading-snug">{vizio.descrizione}</p>
+                <p className="text-[9px] sm:text-[11px] text-slate-600 leading-snug">{vizio.descrizione}</p>
                 {vizio.norma_violata && (
                   <p className="text-[8px] font-mono text-[#00CEC9]">{vizio.norma_violata}</p>
                 )}
@@ -143,7 +143,7 @@ export default function StepDossier({ dossier, onReset, onFeedback }) {
       {/* ── Giurisprudenza ── */}
       {analisi_normativa?.giurisprudenza?.length > 0 && (
         <section className="space-y-3">
-          <h4 className="text-[10px] font-black uppercase tracking-widest text-[#00CEC9] flex items-center">
+          <h4 className="text-[10px] sm:text-xs font-black uppercase tracking-widest text-[#00CEC9] flex items-center">
             <Scale className="mr-2" size={16} /> Giurisprudenza Applicabile
           </h4>
           <div className="bg-slate-50 p-4 rounded-[1.5rem] border border-slate-100 space-y-3">
@@ -152,7 +152,7 @@ export default function StepDossier({ dossier, onReset, onFeedback }) {
                 <CheckCircle size={12} className="text-[#00CEC9] shrink-0 mt-0.5" />
                 <div>
                   <p className="text-[9px] font-black text-black">{g.riferimento}</p>
-                  <p className="text-[9px] text-slate-600 leading-snug">{g.principio}</p>
+                  <p className="text-[9px] sm:text-[11px] text-slate-600 leading-snug">{g.principio}</p>
                 </div>
               </div>
             ))}
@@ -162,8 +162,8 @@ export default function StepDossier({ dossier, onReset, onFeedback }) {
 
       {/* ── Lettera di Risposta ── */}
       <section className="space-y-3">
-        <h4 className="text-[10px] font-black uppercase tracking-widest text-[#00CEC9] flex items-center">
-          <UserCheck className="mr-2" size={16} /> Lettera di Risposta — Agente Avvocato
+        <h4 className="text-[10px] sm:text-xs font-black uppercase tracking-widest text-[#00CEC9] flex items-center">
+          <UserCheck className="mr-2" size={16} /> Analisi e Risposta — Protection Agent
         </h4>
 
         {lettera?.oggetto && (
@@ -173,7 +173,7 @@ export default function StepDossier({ dossier, onReset, onFeedback }) {
           </div>
         )}
 
-        <div className="bg-slate-900 p-6 rounded-[2rem] text-slate-300 font-mono text-[10px]
+        <div className="bg-slate-900 p-6 sm:p-8 rounded-[2rem] text-slate-300 font-mono text-[10px]
           leading-relaxed border border-slate-800 shadow-2xl relative overflow-hidden">
           <div className="absolute top-0 right-0 px-3 py-2 bg-black/50 border-b border-l
             border-slate-800 rounded-bl-xl">
@@ -181,12 +181,12 @@ export default function StepDossier({ dossier, onReset, onFeedback }) {
               Atto Protocollato
             </span>
           </div>
-          <div className="mt-4 whitespace-pre-wrap text-[10px] leading-relaxed">
+          <div className="mt-4 whitespace-pre-wrap text-[10px] sm:text-xs leading-relaxed sm:leading-loose">
             {lettera?.corpo || 'Nessuna lettera generata'}
           </div>
           <button
             onClick={copyLetter}
-            className={`mt-6 w-full flex items-center justify-center space-x-2 py-4
+            className={`mt-6 w-full flex items-center justify-center space-x-2 py-4 sm:py-5
               rounded-2xl font-black uppercase text-[10px] transition-all active:scale-95
               ${copied
                 ? 'bg-emerald-500 text-white'
@@ -239,7 +239,7 @@ export default function StepDossier({ dossier, onReset, onFeedback }) {
       <section className="bg-slate-50 p-6 rounded-[2.5rem] border border-slate-100 space-y-5">
         <div className="text-center space-y-1">
           <h4 className="text-[10px] font-black uppercase text-black">Affinamento Consulenza AI</h4>
-          <p className="text-[9px] text-slate-400 italic">Istruisci l'Agente Avvocato con la tua esperienza</p>
+          <p className="text-[9px] text-slate-400 italic">Aiuta il Protection Agent a migliorare</p>
         </div>
         <div className="flex justify-center space-x-10">
           <button

@@ -38,7 +38,7 @@ export default function StepWelcome({ onStart }) {
 
       {/* Title */}
       <div className="text-center space-y-1">
-        <h2 className="text-xl font-black text-black uppercase tracking-tight">
+        <h2 className="text-xl sm:text-2xl font-black text-black uppercase tracking-tight">
           Intelligence Sanzioni e Ingiunzioni
         </h2>
         <p className="text-[11px] text-slate-500 font-medium px-2 leading-relaxed italic">
@@ -59,7 +59,7 @@ export default function StepWelcome({ onStart }) {
             position="bottom"
           />
         </div>
-        <div className="grid grid-cols-3 gap-3">
+        <div className="grid grid-cols-3 gap-3 sm:gap-4">
           {[0, 1, 2].map(i => (
             <div key={i} className="aspect-square relative">
               {files[i] ? (
@@ -120,7 +120,7 @@ export default function StepWelcome({ onStart }) {
           delay={800}
         />
         <textarea
-          className="w-full h-32 p-4 bg-slate-50 border border-slate-100 rounded-[1.5rem] text-xs
+          className="w-full h-32 sm:h-40 p-4 sm:p-5 bg-slate-50 border border-slate-100 rounded-[1.5rem] text-xs
             outline-none focus:ring-2 focus:ring-[#00CEC9] shadow-inner resize-none
             placeholder:text-slate-300 font-medium leading-relaxed"
           placeholder="Inserisci informazioni complementari che aiutino l'agente a capire meglio la situazione..."
@@ -137,8 +137,9 @@ export default function StepWelcome({ onStart }) {
         </div>
         <p className="text-[9px] text-amber-800/80 font-medium leading-relaxed text-center">
           L'analisi è prodotta da agenti AI addestrati sul diritto italiano.
-          <strong> Non costituisce consulenza legale professionale</strong> ai sensi della L. 247/2012.
-          Valida ogni atto con un avvocato iscritto all'Albo prima dell'invio.
+          <strong> Non sostituisce il parere di un professionista legale abilitato</strong>.
+          I contenuti prodotti da Paladin hanno valore puramente informativo.
+          Verifica sempre con un professionista di fiducia prima di agire.
         </p>
         <label className="flex items-center justify-center space-x-3 cursor-pointer group">
           <input
